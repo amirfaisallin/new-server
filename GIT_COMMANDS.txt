@@ -1,0 +1,26 @@
+# GitHub Code Push Commands
+# Repository: siamzsa/45wy45saver
+# URL: https://github.com/siamzsa/45wy45saver.git
+
+# Step 1: Navigate to project folder
+cd "C:\Users\siak8\Desktop\𝙳𝙴𝚅𝙴𝙻𝙾𝙿𝙴𝚁 𝙽𝙸𝙻𝙾𝚈\srver"
+
+# Step 2: Initialize Git (if not already)
+git init
+
+# Step 3: Add all files
+git add .
+
+# Step 4: Commit changes
+git commit -m "License Management System - Complete Project"
+
+# Step 5: Add remote repository
+git remote remove origin
+git remote add origin https://github.com/siamzsa/45wy45saver.git
+
+# Step 6: Push to GitHub
+git branch -M main
+git push -u origin main
+
+# Note: You will be asked for GitHub username and password/token
+

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>License Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .logout-btn::after {
+            content: '→';
+            font-size: 1.1rem;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        /* Create License Form */
+        .create-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .license-key-group {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .license-key-group .form-group {
+            flex: 1;
+        }
+
+        .refresh-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn:hover {
+            background: #7f8c8d;
+        }
+
+        .create-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+            height: 42px;
+        }
+
+        .create-btn:hover {
+            background: #229954;
+        }
+
+        .create-btn::before {
+            content: '+';
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        /* License List */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #2980b9;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+
+        .btn-block {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-block:hover {
+            background: #e67e22;
+        }
+
+        .btn-unblock {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-unblock:hover {
+            background: #229954;
+        }
+
+        .btn-view {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #8e44ad;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .create-form {
+                flex-direction: column;
+            }
+
+            .form-group {
+                width: 100%;
+            }
+
+            .list-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>License Management System</h1>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <!-- Create License Card -->
+        <div class="card">
+            <h2 class="card-title">Create License</h2>
+            <div id="alertContainer"></div>
+            <form class="create-form" id="createForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" id="amount" value="0" min="0" step="0.01">
+                </div>
+                <div class="license-key-group">
+                    <div class="form-group">
+                        <label for="licenseKey">License Key</label>
+                        <input type="text" id="licenseKey" placeholder="Auto-generated" readonly>
+                    </div>
+                    <button type="button" class="refresh-btn" onclick="generateLicenseKey()" title="Generate License Key">🔄</button>
+                </div>
+                <div class="form-group">
+                    <label for="deviceLimit">Device Limit</label>
+                    <input type="number" id="deviceLimit" value="0" min="0" placeholder="0 = unlimited">
+                </div>
+                <button type="submit" class="create-btn">Create</button>
+            </form>
+        </div>
+
+        <!-- License List Card -->
+        <div class="card">
+            <div class="list-header">
+                <h2 class="card-title">License List</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search..." onkeyup="filterLicenses()">
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Amount</th>
+                            <th>License Key</th>
+                            <th>Devices</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="licensesTableBody">
+                        <tr>
+                            <td colspan="7" class="loading">
+                                <div class="spinner"></div>
+                                Loading licenses...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        if (localStorage.getItem('admin_logged_in') !== 'true') {
+            window.location.href = '/';
+        }
+
+        const API_BASE = window.location.hostname === 'localhost' 
+            ? 'http://localhost:8000'
+            : window.location.origin;
+
+        let allLicenses = [];
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLicenses();
+            generateLicenseKey();
+        });
+
+        // Generate random license key
+        function generateLicenseKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let key = '';
+            for (let i = 0; i < 10; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('licenseKey').value = key;
+        }
+
+        // Load licenses
+        async function loadLicenses() {
+            try {
+                const response = await fetch(`${API_BASE}/api/licenses`);
+                const licenses = await response.json();
+                allLicenses = licenses;
+                renderLicenses(licenses);
+            } catch (error) {
+                console.error('Error loading licenses:', error);
+                document.getElementById('licensesTableBody').innerHTML = 
+                    '<tr><td colspan="7" class="empty-state">Error loading licenses. Please try again.</td></tr>';
+            }
+        }
+
+        // Render licenses table
+        function renderLicenses(licenses) {
+            const tbody = document.getElementById('licensesTableBody');
+            
+            if (licenses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No licenses found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = licenses.map(license => {
+                const statusClass = license.is_blocked ? 'badge-danger' : 
+                                  license.is_active ? 'badge-success' : 'badge-warning';
+                const statusText = license.is_blocked ? 'Blocked' : 
+                                 license.is_active ? 'Active' : 'Inactive';
+                
+                const createdDate = new Date(license.created_at).toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const deviceLimit = license.device_limit || 0;
+                const deviceCount = license.device_count || 0;
+                const deviceText = deviceLimit === 0 
+                    ? `${deviceCount}` 
+                    : `${deviceCount}/${deviceLimit}`;
+
+                return `
+                    <tr>
+                        <td>${license.id}</td>
+                        <td>${license.username}</td>
+                        <td>$${license.amount || 0}</td>
+                        <td><strong>${license.license_key}</strong></td>
+                        <td>${deviceText}</td>
+                        <td>${createdDate}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-sm btn-view" onclick="viewDevices(${license.id})" title="View Devices">
+                                    👁️
+                                </button>
+                                ${license.is_blocked ? 
+                                    `<button class="btn-sm btn-unblock" onclick="unblockLicense(${license.id})" title="Unblock">Unblock</button>` :
+                                    `<button class="btn-sm btn-block" onclick="blockLicense(${license.id})" title="Block">Block</button>`
+                                }
+                                <button class="btn-sm btn-delete" onclick="deleteLicense(${license.id})" title="Delete">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Create license
+        document.getElementById('createForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const licenseKey = document.getElementById('licenseKey').value.trim();
+            const deviceLimit = parseInt(document.getElementById('deviceLimit').value) || 0;
+            const amount = parseFloat(document.getElementById('amount').value) || 0;
+
+            if (!username) {
+                showAlert('Please enter a username', 'error');
+                return;
+            }
+
+            const btn = document.querySelector('.create-btn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = 'Creating...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/licenses`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        license_key: licenseKey || null,
+                        device_limit: deviceLimit
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert(`License created successfully! Key: ${data.license_key}`, 'success');
+                    document.getElementById('createForm').reset();
+                    generateLicenseKey();
+                    document.getElementById('amount').value = '0';
+                    document.getElementById('deviceLimit').value = '0';
+                    loadLicenses();
+                } else {
+                    showAlert(data.detail || 'Error creating license', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+
+        // Block license
+        async function blockLicense(id) {
+            if (!confirm('Are you sure you want to block this license?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/licenses/${id}/block`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok) {
+                    showAlert('License blocked successfully', 'success');
+                    loadLicenses();
+                } else {
+                    const data = await response.json();
+                    alert('Error: ' + (data.detail || 'Failed to block license'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Unblock license
+        async function unblockLicense(id) {
+            if (!confirm('Are you sure you want to unblock this license?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/licenses/${id}/unblock`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok) {
+                    showAlert('License unblocked successfully', 'success');
+                    loadLicenses();
+                } else {
+                    const data = await response.json();
+                    alert('Error: ' + (data.detail || 'Failed to unblock license'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Delete license
+        async function deleteLicense(id) {
+            if (!confirm('Are you sure you want to delete this license? This action cannot be undone!')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/licenses/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showAlert('License deleted successfully', 'success');
+                    loadLicenses();
+                } else {
+                    const data = await response.json();
+                    alert('Error: ' + (data.detail || 'Failed to delete license'));
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // View devices
+        async function viewDevices(licenseId) {
+            try {
+                const response = await fetch(`${API_BASE}/api/licenses/${licenseId}`);
+                const license = await response.json();
+                
+                const deviceList = license.devices && license.devices.length > 0
+                    ? license.devices.map((d, i) => 
+                        `${i + 1}. ${d.device_id} (${new Date(d.activated_at).toLocaleDateString()})`
+                      ).join('\n')
+                    : 'No devices activated';
+                
+                alert(`License: ${license.license_key}\n\nDevices:\n${deviceList}`);
+            } catch (error) {
+                alert('Error loading device information: ' + error.message);
+            }
+        }
+
+        // Filter licenses
+        function filterLicenses() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allLicenses.filter(license => 
+                license.license_key.toLowerCase().includes(searchTerm) ||
+                license.username.toLowerCase().includes(searchTerm) ||
+                license.id.toString().includes(searchTerm)
+            );
+            renderLicenses(filtered);
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `<div class="alert alert-${type} show">${message}</div>`;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 5000);
+        }
+
+        // Logout handler
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('admin_logged_in');
+                localStorage.removeItem('admin_login_time');
+                window.location.href = '/';
+            }
+        }
+
+        // Auto refresh every 30 seconds
+        setInterval(() => {
+            loadLicenses();
+        }, 30000);
+    </script>
+</body>
+</html>
